@@ -1,0 +1,13 @@
+INFO 6105 — M.O.R.T.A.L. — Dataset download links
+
+Source: FFIEC / CFPB HMDA Data Browser, Loan/Application Register (LAR), loan-level detail.
+Filters: State = Massachusetts (MA); Action Taken = 1, 2, 3.
+
+2024 (training set, 159,998 records, 99 columns) -> save as 2024_state_MA.csv in the project root:
+https://ffiec.cfpb.gov/data-browser/data/2024?category=states&items=MA&actions_taken=1,2,3&getDetails=1
+
+2025 (test set, 175,994 records, 99 columns) -> save as 2025_state_MA.csv in the project root:
+https://ffiec.cfpb.gov/data-browser/data/2025?category=states&items=MA&actions_taken=1,2,3&getDetails=1
+
+Data dictionary (LAR data fields):
+https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields/
