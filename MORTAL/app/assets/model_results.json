@@ -1,0 +1,25 @@
+{
+ "_source": "Numbers copied from the saved outputs of notebooks/Mortal-Evaluation.ipynb (2025 test set, 175,994 applications) and Mortal-Modeling.ipynb (2024 cross-validation).",
+ "models": [
+  {"name": "LightGBM", "final": true, "roc": 0.9032, "roc_ci": [0.901, 0.905], "pr": 0.8089, "pr_ci": [0.806, 0.812], "precision": 0.7911, "recall": 0.6569, "f1": 0.7178, "brier": 0.0806, "cv_pr": 0.8388},
+  {"name": "XGBoost", "roc": 0.9028, "roc_ci": [0.901, 0.905], "pr": 0.8076, "pr_ci": [0.804, 0.811], "precision": 0.7800, "recall": 0.6635, "f1": 0.7170, "brier": 0.0773, "cv_pr": 0.8368},
+  {"name": "Random forest", "roc": 0.8931, "roc_ci": [0.891, 0.895], "pr": 0.7837, "pr_ci": [0.780, 0.787], "precision": 0.7385, "recall": 0.6485, "f1": 0.6906, "brier": 0.0952, "cv_pr": 0.8150},
+  {"name": "Neural network (MLP)", "roc": 0.8805, "roc_ci": [0.878, 0.883], "pr": 0.7658, "pr_ci": [0.762, 0.770], "precision": 0.7449, "recall": 0.6243, "f1": 0.6793, "brier": 0.0867, "cv_pr": 0.8007},
+  {"name": "Logistic regression", "roc": 0.8291, "roc_ci": [0.826, 0.832], "pr": 0.6242, "pr_ci": [0.619, 0.630], "precision": 0.5825, "recall": 0.5733, "f1": 0.5779, "brier": 0.1582, "cv_pr": 0.6803},
+  {"name": "Always approve", "roc": 0.5, "roc_ci": [0.5, 0.5], "pr": 0.1995, "pr_ci": [0.198, 0.201], "precision": 0.0, "recall": 0.0, "f1": 0.0, "brier": 0.1602, "cv_pr": 0.2232}
+ ],
+ "leakage": {"with_post_decision": {"roc": 0.9999, "pr": 0.9996}, "without": {"roc": 0.8455, "pr": 0.6795}, "interest_rate_gain_share": 0.837},
+ "ladder": [
+  {"step": "16 raw application fields", "roc": 0.8429, "pr": 0.6722},
+  {"step": "+ debt-to-income decoded from text bands", "roc": 0.8843, "pr": 0.7751},
+  {"step": "+ lender, target-encoded", "roc": 0.8974, "pr": 0.7978},
+  {"step": "+ remaining engineered features (36 total)", "roc": 0.9032, "pr": 0.8089}
+ ],
+ "tuning_gain_max_pr": 0.007,
+ "lgbm_minus_lr_pr": {"diff": 0.1847, "ci": [0.1807, 0.1882]},
+ "lr_single_reason_recall": {"Debt-to-income ratio": 0.799, "Credit history": 0.457, "Collateral": 0.263, "Other": 0.319,
+                             "Incomplete application": 0.622, "Unverifiable information": 0.338, "Insufficient cash": 0.167,
+                             "Employment history": 0.309},
+ "proxy_auc": {"all": 0.833, "geography": 0.785, "non_geographic": 0.764},
+ "fairness_ratio_black_white": {"predicted": 1.82, "actual": 1.88}
+}

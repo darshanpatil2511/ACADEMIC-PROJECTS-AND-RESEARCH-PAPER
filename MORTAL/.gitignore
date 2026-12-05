@@ -1,0 +1,13 @@
+# Raw HMDA downloads and everything the notebooks regenerate from them
+/*.csv
+/data/
+/models/
+
+# Local environment
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+
+# Personal working notes for Claude Code
+memory.md
