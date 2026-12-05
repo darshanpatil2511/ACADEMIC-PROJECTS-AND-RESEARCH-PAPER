@@ -21,38 +21,57 @@ ASSETS = Path(__file__).parent / "assets"
 REPO = "https://github.com/darshanpatil2511/ACADEMIC-PROJECTS-AND-RESEARCH-PAPER/tree/main/MORTAL"
 REPORT = "https://github.com/darshanpatil2511/ACADEMIC-PROJECTS-AND-RESEARCH-PAPER/blob/main/MORTAL/report/Mortal-Final-Report.pdf"
 
-# Chart colours (validated for colour-vision deficiency): final model, comparison, toward-denial, neutral
-BLUE, ORANGE, RED, GRAY = "#257de0", "#f47230", "#ec4647", "#a3a3a3"
-INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 JUMBO_LIMIT = 806_500  # 2025 conforming loan limit for a one-unit home in most of Massachusetts
 
 st.set_page_config(page_title="MORTAL · mortgage denial model", page_icon=":material/home_work:", layout="wide")
 
+# Dark theme (matches app/.streamlit/config.toml). Chart colours are validated for colour-vision deficiency
+# and contrast against the #0f1216 background: final model, comparison, toward-denial, neutral.
+BLUE, ORANGE, RED, GRAY = "#338ced", "#e76624", "#eb6263", "#6b7280"
+INK, INK2, GRID, AXIS, BG = "#e8e9eb", "#9aa0a6", "#232830", "#3a4048", "#0f1216"
+VARS = dict(card="#151920", card_hover="#1a1f27", border="rgba(255,255,255,.08)", border_hover="rgba(74,154,240,.45)",
+            lede="#c4c7cc", th="#1b2027", cell_border="#2a2f37", shadow="0 8px 24px rgba(0,0,0,.35)")
+FONT = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+
+st.markdown(f"""<style>:root {{--ink:{INK}; --ink2:{INK2}; --grid:{GRID}; --blue:{BLUE}; --red:{RED};
+--card:{VARS['card']}; --card-hover:{VARS['card_hover']}; --border:{VARS['border']}; --border-hover:{VARS['border_hover']};
+--lede:{VARS['lede']}; --th:{VARS['th']}; --cell-border:{VARS['cell_border']}; --shadow:{VARS['shadow']};}}</style>""",
+            unsafe_allow_html=True)
+
 st.markdown("""
 <style>
 .block-container {padding-top: 3.6rem; max-width: 1180px;}
-h1 {font-weight: 650; letter-spacing: -0.01em;}
-.eyebrow {font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; color: #666; margin-bottom: .1rem;}
-.lede {font-size: 1.04rem; color: #3d3d3d; max-width: 780px; line-height: 1.55;}
+h1 {font-weight: 650; letter-spacing: -0.015em;}
+.eyebrow {font-size: .76rem; letter-spacing: .09em; text-transform: uppercase; color: var(--ink2); margin-bottom: .1rem;}
+.lede {font-size: 1.04rem; color: var(--lede); max-width: 780px; line-height: 1.6;}
 .tiles {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 1.2rem 0 .6rem;}
 @media (max-width: 800px) {.tiles {grid-template-columns: repeat(2, 1fr);}}
-.tile {border: 1px solid rgba(11,11,11,.10); border-radius: 10px; padding: 12px 14px; background: #fff;}
-.tile .v {font-size: 1.5rem; font-weight: 600; color: #191919;}
-.tile .l {font-size: .8rem; color: #666; line-height: 1.35; margin-top: 2px;}
-.score {font-size: 3.1rem; font-weight: 650; line-height: 1; color: #191919;}
-.score-sub {font-size: .85rem; color: #666;}
-.meter {position: relative; height: 10px; background: #eceef2; border-radius: 5px; margin: 1rem 0 .35rem;}
-.meter .fill {position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px;}
-.meter .cut {position: absolute; top: -5px; width: 2px; height: 20px; background: #191919;}
-.meter-labels {position: relative; height: 1.1rem; font-size: .74rem; color: #666;}
+.tile {border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; background: var(--card);
+       transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+       animation: rise .55s cubic-bezier(.2,.7,.2,1) both;}
+.tile:hover {transform: translateY(-2px); border-color: var(--border-hover); box-shadow: var(--shadow); background: var(--card-hover);}
+.tiles .tile:nth-child(2) {animation-delay: .07s;} .tiles .tile:nth-child(3) {animation-delay: .14s;}
+.tiles .tile:nth-child(4) {animation-delay: .21s;}
+.tile .v {font-size: 1.55rem; font-weight: 600; color: var(--ink); font-variant-numeric: proportional-nums;}
+.tile .l {font-size: .8rem; color: var(--ink2); line-height: 1.35; margin-top: 2px;}
+.score {font-size: 3.4rem; font-weight: 650; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;}
+.score-sub {font-size: .85rem; color: var(--ink2); margin-top: .35rem;}
+.meter {position: relative; height: 10px; background: var(--grid); border-radius: 5px; margin: 1.1rem 0 .4rem;}
+.meter .fill {position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent);
+              box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent);}
+.meter .cut {position: absolute; top: -5px; width: 2px; height: 20px; background: var(--ink); border-radius: 1px;}
+.meter-labels {position: relative; height: 1.1rem; font-size: .74rem; color: var(--ink2);}
 .meter-labels span {position: absolute; transform: translateX(-50%); white-space: nowrap;}
-.verdict {padding: .6rem .85rem; border-radius: 8px; font-size: .92rem; margin-top: .9rem;
-          border: 1px solid rgba(11,11,11,.10); background: #fafafa; line-height: 1.45;}
-.note, [data-testid="stMarkdownContainer"] p.note {font-size: .82rem !important; color: #666 !important; line-height: 1.5 !important;}
+.note, [data-testid="stMarkdownContainer"] p.note {font-size: .82rem !important; color: var(--ink2) !important; line-height: 1.55 !important;}
 .cm {border-collapse: collapse; font-size: .88rem; margin-top: .3rem;}
-.cm td, .cm th {border: 1px solid #e3e3e3; padding: 7px 12px; text-align: right; font-variant-numeric: tabular-nums;}
-.cm th {background: #f6f6f6; font-weight: 600; color: #444; text-align: left;}
-.footer {font-size: .8rem; color: #777; border-top: 1px solid #e7e7e7; margin-top: 2.5rem; padding-top: .9rem;}
+.cm td, .cm th {border: 1px solid var(--cell-border); padding: 7px 12px; text-align: right; font-variant-numeric: tabular-nums;}
+.cm th {background: var(--th); font-weight: 600; color: var(--ink2); text-align: left;}
+.footer {font-size: .8rem; color: var(--ink2); border-top: 1px solid var(--grid); margin-top: 2.5rem; padding-top: .9rem;}
+.footer a {color: var(--blue);}
+.hero {animation: rise .6s cubic-bezier(.2,.7,.2,1) both;}
+[data-testid="stTabs"] button[role="tab"] p {font-size: .95rem;}
+@keyframes rise {from {opacity: 0; transform: translateY(8px);} to {opacity: 1; transform: none;}}
+@media (prefers-reduced-motion: reduce) {.tile, .hero {animation: none !important; transition: none !important;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -81,9 +100,10 @@ def nearest(t):
 
 
 def style(fig, height=320, **kw):
-    layout = dict(height=height, margin=dict(l=8, r=16, t=36, b=8), paper_bgcolor="white", plot_bgcolor="white",
-                  font=dict(family="system-ui, -apple-system, 'Segoe UI', sans-serif", size=13, color=INK),
-                  hoverlabel=dict(bgcolor="white", font_size=12, bordercolor=AXIS), showlegend=False)
+    layout = dict(height=height, margin=dict(l=8, r=16, t=36, b=8), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                  font=dict(family=FONT, size=13, color=INK),
+                  hoverlabel=dict(bgcolor=VARS["card"], font=dict(size=12, color=INK, family=FONT), bordercolor=AXIS),
+                  showlegend=False)
     fig.update_layout(**{**layout, **kw})
     for upd in (fig.update_xaxes, fig.update_yaxes):
         upd(showgrid=True, gridcolor=GRID, gridwidth=1, zeroline=False, linecolor=AXIS,
@@ -99,11 +119,11 @@ def pct(x, d=0):
 
 
 # ---------------------------------------------------------------- header
-st.markdown('<div class="eyebrow">M.O.R.T.A.L. · Mortgage Outcome Risk & Transparency Analysis through Learning</div>',
+st.markdown('<div class="eyebrow hero">M.O.R.T.A.L. · Mortgage Outcome Risk & Transparency Analysis through Learning</div>',
             unsafe_allow_html=True)
 st.title("Would this mortgage application be denied?")
 st.markdown(
-    '<p class="lede">I trained a LightGBM model on 159,998 Massachusetts mortgage applications from 2024 and tested it once '
+    '<p class="lede hero">I trained a LightGBM model on 159,998 Massachusetts mortgage applications from 2024 and tested it once '
     "on 175,994 applications from 2025, using only what the public HMDA data records when an application is submitted. "
     "There is no credit score in that data, and this app shows both what the model gets right and where that gap shows up.</p>",
     unsafe_allow_html=True)
@@ -221,19 +241,37 @@ with tab1:
     with out:
         flagged = p >= THR
         fill = RED if flagged else BLUE
-        st.markdown(f"""
-<div class="score">{pct(p)}</div>
-<div class="score-sub">the model's denial score for this application</div>
-<div class="meter"><div class="fill" style="width:{100 * p:.1f}%; background:{fill};"></div>
- <div class="cut" style="left:{100 * THR:.1f}%;"></div></div>
-<div class="meter-labels"><span style="left:0; transform:none;">0%</span>
- <span style="left:{100 * THR:.1f}%;">cut-off {pct(THR, 1)}</span><span style="left:100%; transform:translateX(-100%);">100%</span></div>
-<div class="verdict">{"<b>Flagged as a likely denial.</b> The score is above the cut-off I chose on 2024 data (the point with the best F1)."
-                     if flagged else
-                     "<b>Not flagged.</b> The score is below the cut-off I chose on 2024 data (the point with the best F1)."}
- For reference, {pct(meta['base_rate_2025'])} of all 2025 applications were denied.</div>
-""", unsafe_allow_html=True)
-
+        # The score counts from its previous value to the new one and the bar slides with it.
+        # The previous value is kept on window between reruns; reduced-motion users get the final state directly.
+        st.html(f"""
+<div class="scorebox" style="--accent:{fill};">
+ <div class="score" id="mortal-score">{pct(p)}</div>
+ <div class="score-sub">denial score: {"above the cut-off, so the model would flag it" if flagged
+                                       else "below the cut-off, so the model wouldn't flag it"}</div>
+ <div class="meter"><div class="fill" id="mortal-fill" style="width:{100 * p:.1f}%;"></div>
+  <div class="cut" style="left:{100 * THR:.1f}%;"></div></div>
+ <div class="meter-labels"><span style="left:0; transform:none;">0%</span>
+  <span style="left:{100 * THR:.1f}%;">cut-off {pct(THR, 1)}</span>
+  <span style="left:100%; transform:translateX(-100%);">100%</span></div>
+</div>
+<script>
+(() => {{
+  const to = {p:.4f}, from = window.__mortalPrev ?? 0;
+  window.__mortalPrev = to;
+  const num = document.getElementById("mortal-score"), bar = document.getElementById("mortal-fill");
+  if (!num || !bar || window.matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) return;
+  bar.style.transition = "none"; bar.style.width = (from * 100) + "%";
+  requestAnimationFrame(() => requestAnimationFrame(() => {{
+    bar.style.transition = "width .7s cubic-bezier(.2,.7,.2,1)"; bar.style.width = (to * 100) + "%"; }}));
+  const t0 = performance.now(), dur = 700;
+  const tick = now => {{
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    num.textContent = Math.round((from + (to - from) * e) * 100) + "%";
+    if (k < 1) requestAnimationFrame(tick);
+  }};
+  requestAnimationFrame(tick);
+}})();
+</script>""", unsafe_allow_javascript=True)
         # SHAP: why this score
         Xt = pipe[:-1].transform(pd.DataFrame([app])[FEATURES])
         sv = explainer.shap_values(Xt)
@@ -244,17 +282,21 @@ with tab1:
         shown, rest = top.iloc[:7], top.iloc[7:].sum()
         labels = [describe(f, app, lender) for f in shown.index] + ["Everything else"]
         vals = list(shown.values) + [rest]
+        # Bars sit on fixed numeric rows (labels attached as tick text) so they can grow and shrink in place
+        rows_y = list(range(len(vals)))
         fig = go.Figure(go.Bar(
-            x=vals[::-1], y=labels[::-1], orientation="h",
+            x=vals[::-1], y=rows_y, orientation="h", customdata=labels[::-1],
             marker=dict(color=[RED if v > 0 else BLUE for v in vals[::-1]], cornerradius=4),
             text=[f"{v:+.2f}" for v in vals[::-1]], textposition="outside", cliponaxis=False,
             textfont=dict(color=INK2, size=12),
-            hovertemplate="%{y}<br>%{x:+.2f} log-odds<extra></extra>"))
+            hovertemplate="%{customdata}<br>%{x:+.2f} log-odds<extra></extra>"))
         lim = max(abs(np.array(vals))) * 1.3
-        style(fig, height=330, title=dict(text="Why: what pushed the score up (red) or down (blue)", font=dict(size=14)),
-              xaxis=dict(range=[-lim, lim], title="effect on the log-odds of denial"), bargap=0.35)
+        style(fig, height=330,
+              title=dict(text="Why: what pushed the score up (red) or down (blue)", font=dict(size=14)),
+              xaxis=dict(range=[-lim, lim], title="effect on the log-odds of denial"),
+              yaxis=dict(tickvals=rows_y, ticktext=labels[::-1], showgrid=False), bargap=0.35)
         fig.add_vline(x=0, line=dict(color=AXIS, width=1))
-        st.plotly_chart(fig, config=CFG, width="stretch")
+        st.plotly_chart(fig, config=CFG, width="stretch", key="shap_bars")
 
         # Sensitivity: change one thing
         st.markdown("**What if only one thing changed?**")
@@ -286,7 +328,7 @@ with tab1:
                                  line=dict(color=BLUE, width=2), marker=dict(size=7), name="This application's score",
                                  hovertemplate="%{x}: score %{y:.0%}<extra></extra>"))
         fig.add_trace(go.Scatter(x=[cur], y=[p], mode="markers", showlegend=False,
-                                 marker=dict(size=14, color=BLUE, line=dict(color="white", width=2)),
+                                 marker=dict(size=14, color=BLUE, line=dict(color=BG, width=2)),
                                  hovertemplate="as entered: %{y:.0%}<extra></extra>"))
         fig.add_hline(y=THR, line=dict(color=INK, width=1))
         fig.add_annotation(x=0, xref="paper", y=THR, text=f"cut-off {pct(THR, 1)}", showarrow=False, xanchor="left",
@@ -298,7 +340,7 @@ with tab1:
                          **(dict(type="category", categoryorder="array", categoryarray=xs,
                                 tickvals=["<20%", "36%", "40%", "45%", "49%", ">60%"])
                            if var == "Debt-to-income" else {})))
-        st.plotly_chart(fig, config=CFG, width="stretch")
+        st.plotly_chart(fig, config=CFG, width="stretch", key=f"sens_{var}")
         if var == "Debt-to-income":
             st.caption("Risk barely moves between 36% and 49%, then jumps once DTI passes 50%. A single linear coefficient "
                        "can't draw that cliff, which is the main reason the tree models beat logistic regression by 0.185 PR-AUC.")
@@ -326,7 +368,7 @@ with tab2:
         fig.add_trace(go.Scatter(
             x=[m["pr_ci"][0], m["pr_ci"][1]], y=[m["name"]] * 2, mode="lines", line=dict(color=c, width=2), hoverinfo="skip"))
         fig.add_trace(go.Scatter(
-            x=[m["pr"]], y=[m["name"]], mode="markers+text", marker=dict(size=11, color=c, line=dict(color="white", width=2)),
+            x=[m["pr"]], y=[m["name"]], mode="markers+text", marker=dict(size=11, color=c, line=dict(color=BG, width=2)),
             text=[f"  {m['pr']:.3f}"], textposition="middle right", textfont=dict(color=INK2, size=12),
             customdata=[[m["roc"], m["f1"], m["pr_ci"][0], m["pr_ci"][1]]],
             hovertemplate="<b>%{y}</b><br>PR-AUC %{x:.3f} (95% CI %{customdata[2]:.3f}–%{customdata[3]:.3f})"
@@ -398,7 +440,7 @@ At this cut-off, {fn:,} denials slip through and {fp:,} approved applicants are 
         pr = summ["pr"]
         fig = go.Figure(go.Scatter(x=pr["recall"], y=pr["precision"], mode="lines", line=dict(color=BLUE, width=2),
                                    hovertemplate="recall %{x:.0%} · precision %{y:.0%}<extra></extra>"))
-        fig.add_trace(go.Scatter(x=[rec], y=[prec], mode="markers", marker=dict(size=13, color=BLUE, line=dict(color="white", width=2)),
+        fig.add_trace(go.Scatter(x=[rec], y=[prec], mode="markers", marker=dict(size=13, color=BLUE, line=dict(color=BG, width=2)),
                                  hovertemplate="this cut-off<extra></extra>"))
         fig.add_hline(y=meta["base_rate_2025"], line=dict(color=AXIS, width=1))
         fig.add_annotation(x=0.02, y=meta["base_rate_2025"], text="guessing", showarrow=False, xanchor="left", yanchor="bottom",
@@ -477,7 +519,7 @@ with tab4:
         f.add_vline(x=ref, line=dict(color=AXIS, width=1))
         f.add_trace(go.Scatter(
             x=T[col], y=T.Group, mode="markers+text",
-            marker=dict(size=12, color=[GRAY if g == REF[attr] else BLUE for g in T.Group], line=dict(color="white", width=2)),
+            marker=dict(size=12, color=[GRAY if g == REF[attr] else BLUE for g in T.Group], line=dict(color=BG, width=2)),
             text=[f"  {v:.1%}" + ("  (reference)" if g == REF[attr] else "") for g, v in zip(T.Group, T[col])],
             textposition="middle right", textfont=dict(color=INK2, size=12), cliponaxis=False,
             customdata=T[["Applications"]].to_numpy(),
