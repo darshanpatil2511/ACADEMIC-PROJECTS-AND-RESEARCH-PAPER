@@ -4,9 +4,9 @@
 
 Can public data tell you whether a mortgage application will be denied? I built a model that predicts denials for Massachusetts home loans using only what the federal HMDA register records at the moment someone applies. Then I measured where it works, where it can't, and who it gets wrong.
 
-[Interactive app](app/) · [Full report (PDF)](report/Mortal-Final-Report.pdf) · [Slides (PDF)](report/Mortal-Presentation.pdf) · [Notebooks](notebooks/)
+**[Try the live app →](https://mortal-mortgage.streamlit.app)** · [Full report (PDF)](report/Mortal-Final-Report.pdf) · [Slides (PDF)](report/Mortal-Presentation.pdf) · [Notebooks](notebooks/)
 
-<p align="center"><img src="app/preview.png" width="760" alt="The app scoring a cash-out refinance: a debt-to-income ratio above 60% pushes the denial score to 95%"></p>
+<p align="center"><a href="https://mortal-mortgage.streamlit.app"><img src="app/preview.png" width="760" alt="The app scoring a cash-out refinance: a debt-to-income ratio above 60% pushes the denial score to 95%"></a></p>
 
 ## Results
 
@@ -86,7 +86,7 @@ pip install -r requirements.txt        # Python 3.11
 
 Mortal-EDA takes about a minute, Mortal-Modeling about 55 minutes on a laptop, and Mortal-Evaluation about 3 minutes. Everything uses `random_state = 42`.
 
-To run the app locally (it ships with its trained model, so this step doesn't need the data):
+The app is live at **[mortal-mortgage.streamlit.app](https://mortal-mortgage.streamlit.app)**. To run it locally (it ships with its trained model, so this step doesn't need the data):
 
 ```bash
 pip install -r app/requirements.txt
